@@ -1,5 +1,6 @@
 /* Life Hub — 閲覧用ページのスタイル（外部フォント・フレームワークなし） */
 :root {
+  color-scheme: light; /* OS がダークモードでも明るい配色で表示する */
   --bg: #f4f5fb;
   --surface: #ffffff;
   --surface-2: #f8f9fd;
@@ -23,23 +24,6 @@
   --b-rose-bg: #fde7ec; --b-rose: #a3213f;
   --b-sky-bg: #e3f3fa; --b-sky: #1b6687;
   --b-gray-bg: #eef0f5; --b-gray: #4d5574;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1122; --surface: #161a30; --surface-2: #1b2039; --text: #e8eaf6; --muted: #a4aac7;
-    --line: #2a3053; --primary: #8b98ff; --primary-2: #a48cff; --accent: #4fd1dc;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
-    --shadow-lg: 0 2px 4px rgba(0, 0, 0, .35), 0 18px 40px rgba(0, 0, 0, .35);
-    --hero: linear-gradient(135deg, #222b7a 0%, #3c2a8a 48%, #0d5e70 100%);
-    --b-green-bg: #12352a; --b-green: #7fe0b0;
-    --b-teal-bg: #0f3434; --b-teal: #7fe3dc;
-    --b-blue-bg: #1b2a5c; --b-blue: #a9bcff;
-    --b-violet-bg: #2a2155; --b-violet: #c9b6ff;
-    --b-amber-bg: #3a2c10; --b-amber: #ffd27d;
-    --b-rose-bg: #3d1724; --b-rose: #ffa6bb;
-    --b-sky-bg: #12324a; --b-sky: #95d6f5;
-    --b-gray-bg: #252b45; --b-gray: #c2c7e0;
-  }
 }
 
 * { box-sizing: border-box; }
