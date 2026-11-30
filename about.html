@@ -5,35 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="このサイトの見方と更新方法">
-<meta name="theme-color" content="#3b4cca">
-<title>このサイトについて — Life Hub</title>
+<meta name="theme-color" content="#ffffff">
+<title>このサイトの見方 — Life Hub</title>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body id="top">
 <header class="topbar"><div class="wrap topbar-in">
-<a class="brand" href="index.html"><span class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>Life Hub</a>
-<nav class="topnav" aria-label="サイト内"><a href="index.html#next">次にやること</a><a href="index.html#schedule">予定</a><a href="index.html#themes">テーマ</a><a href="about.html">このサイトについて</a></nav></div></header>
-<div class="page-hero"><div class="wrap"><nav class="crumbs" aria-label="パンくずリスト"><a href="index.html">ホーム</a> <span>›</span> <span aria-current="page">このサイトについて</span></nav>
-<div class="page-title"><span class="card-ic lg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span><h1>このサイトについて</h1></div></div></div>
-<main class="wrap main detail">
-<section class="block sec"><h2>このサイトの位置づけ</h2>
+<a class="brand" href="index.html">Life Hub</a>
+<nav class="topnav" aria-label="サイト内"><a href="index.html#next">次にやること</a><a href="index.html#schedule">予定</a><a href="index.html#confirm">確認事項</a><a href="index.html#themes">テーマ</a><a href="about.html">見方</a></nav></div></header>
+<div class="band"><div class="wrap"><nav class="crumbs" aria-label="パンくずリスト"><a href="index.html">ホーム</a> <span>/</span> <span aria-current="page">このサイトの見方</span></nav><header class="page-head"><h1>このサイトの見方</h1></header></div></div><main class="wrap main detail about">
+<div class="detail-body">
+<section class="sec" id="位置づけ"><h2>このサイトの位置づけ</h2>
 <ul><li>生活の契約・手続き・予定を、スマホやPCから確認するための閲覧用ページです。</li>
 <li>内容の原本は個人のノート（Markdown）です。このページはそこから生成しており、ここで進捗を変更することはできません。</li>
 <li>「HTML生成」の日時は、契約条件や情報を確認した日ではありません。各ページの「情報の基準日」「最終確認日」を参照してください。</li>
 <li>試算・還付予定額・比較シナリオは確定額ではありません。元資料を直接確認していない情報は、各ページの出典欄にその旨を記載しています。</li></ul></section>
-<section class="block sec"><h2>日付の種類</h2><ul class="legend-list"><li><span class="badge ty-deadline">正式な締切</span> 事業者・制度で決まっている期限（共有情報で公式未確認のものは備考に明記）</li><li><span class="badge ty-target">管理目標</span> 本人が決めた目安。過ぎても期限切れではありません</li><li><span class="badge ty-plan">予約・実施予定</span> 予約・手配済みの予定日</li><li><span class="badge ty-approx">確認時期の目安</span> そのころに確認する、おおよその時期</li><li><span class="badge ty-end">無料期間の終了</span> 特典・無料期間が終わる日（手続きの締切とは別）</li><li><span class="badge ty-undated">日付未確認</span> 日付がまだ分からないもの</li></ul></section>
-<section class="block sec"><h2>状態</h2><ul class="legend-list"><li><span class="badge st-unknown">未確認</span> 実施状況が分からない（未実施とは限りません）</li><li><span class="badge st-todo">未着手</span> 実施していないことを確認済み</li><li><span class="badge st-progress">進行中</span> 確認・申請・作業中</li><li><span class="badge st-booked">手配済</span> 受付・予約済み（当日の作業はまだ）</li><li><span class="badge st-done">完了</span> その工程が終了</li><li><span class="badge st-wait">待ち</span> 通知・書類・案内を待っている</li><li><span class="badge st-muted">対象外</span> 利用していない、または不要</li></ul></section>
-<section class="block sec"><h2>対応の種類</h2><ul class="legend-list"><li><span class="badge ac-self">本人作業</span> 自分で確認・手続きする</li><li><span class="badge ac-wait">待ち</span> 通知・書類を待つ</li><li><span class="badge ac-decide">判断</span> 選ぶ・決める</li><li><span class="badge ac-asneeded">必要時</span> 必要になったときだけ対応する</li></ul></section>
-<section class="block sec"><h2>確認事項の重み</h2><div class="weights">
+<section class="sec" id="日付の種類"><h2>日付の種類</h2><ul class="legend-list"><li><span class="badge ty-deadline">正式な締切</span><span>事業者・制度で決まっている期限（共有情報で公式未確認のものは備考に明記）。赤字で表示します</span></li><li><span class="badge ty-target">管理目標</span><span>本人が決めた目安。過ぎても期限切れではありません</span></li><li><span class="badge ty-plan">予約・実施予定</span><span>予約・手配済みの予定日</span></li><li><span class="badge ty-approx">確認時期の目安</span><span>そのころに確認する、おおよその時期</span></li><li><span class="badge ty-end">無料期間の終了</span><span>特典・無料期間が終わる日（手続きの締切とは別）</span></li><li><span class="badge ty-undated">日付未確認</span><span>日付がまだ分からないもの</span></li></ul></section>
+<section class="sec" id="状態"><h2>状態</h2><ul class="legend-list"><li><span class="badge st-unknown">未確認</span><span>実施状況が分からない（未実施とは限りません）</span></li><li><span class="badge st-todo">未着手</span><span>実施していないことを確認済み</span></li><li><span class="badge st-progress">進行中</span><span>確認・申請・作業中</span></li><li><span class="badge st-booked">手配済</span><span>受付・予約済み（当日の作業はまだ）</span></li><li><span class="badge st-done">完了</span><span>その工程が終了</span></li><li><span class="badge st-wait">待ち</span><span>通知・書類・案内を待っている</span></li><li><span class="badge st-muted">対象外</span><span>利用していない、または不要</span></li></ul></section>
+<section class="sec" id="対応の種類"><h2>対応の種類</h2><ul class="legend-list"><li><span class="badge ac-self">本人作業</span><span>自分で確認・手続きする</span></li><li><span class="badge ac-wait">待ち</span><span>通知・書類を待つ</span></li><li><span class="badge ac-decide">判断</span><span>選ぶ・決める</span></li><li><span class="badge ac-asneeded">必要時</span><span>必要になったときだけ対応する</span></li></ul></section>
+<section class="sec" id="確認事項の重み"><h2>確認事項の重み</h2><div class="weights">
 <div class="weight w-now"><h3>今、解消したいもの</h3><p>次の行動や意思決定を止めているもの。</p></div>
 <div class="weight w-later"><h3>時期が来たら確認するもの</h3><p>無料期間の終了、契約の見直し、端末返却など、その時期に確認すればよいもの。</p></div>
 <div class="weight w-record"><h3>必要時に補う記録</h3><p>受付番号や資料の対象月など、照合が必要になったときに補うもの。</p></div></div></section>
-<section class="block sec"><h2>掲載しない情報</h2><p>ログイン情報、パスワード、認証コード、マイナンバー、口座・カード番号、契約の受付番号、詳細な住所（建物名・番地）、給与額などの識別情報は掲載していません。元の資料（メール・PDFなど）も掲載していません。</p></section>
-</main><footer class="footer"><div class="wrap">
-<p><strong>Life Hub</strong> — 生活の契約・手続き・予定の閲覧用ページ。内容の原本は個人のノート（Markdown）で、このページは閲覧用に生成したものです。</p>
-<p class="muted">HTML生成: 2026-10-19 22:15（日本時間）（契約条件や情報の確認日ではありません） ・ <a href="about.html">このサイトについて</a></p>
+<section class="sec" id="掲載しない情報"><h2>掲載しない情報</h2><p>ログイン情報、パスワード、認証コード、マイナンバー、口座・カード番号、契約の受付番号、詳細な住所（建物名・番地）、給与額などの識別情報は掲載していません。元の資料（メール・PDFなど）も掲載していません。</p></section>
+</div></main><footer class="footer"><div class="wrap">
+<p>内容の原本は個人のノート（Markdown）で、このページは閲覧用に生成したものです。ここで進捗は変更できません。</p>
+<p>HTML生成: 2026-11-30 17:35（日本時間）（契約条件や情報の確認日ではありません） ・ <a href="about.html">このサイトの見方</a></p>
 </div></footer>
 <script src="assets/app.js" defer></script>
 </body>

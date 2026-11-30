@@ -24,7 +24,15 @@
     var target = el.getAttribute("data-countdown");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(target)) return;
     var n = daysBetween(today, target);
-    el.textContent = n > 0 ? "あと " + n + " 日" : n === 0 ? "今日" : n * -1 + " 日経過";
+    el.innerHTML = n > 0 ? "あと<b>" + n + "</b>日" : n === 0 ? "<b>今日</b>" : "<b>" + -n + "</b>日経過";
+  });
+
+  // 入居後: 生活開始日からの日数（入居日を1日目として数える）
+  document.querySelectorAll("[data-since]").forEach(function (el) {
+    var start = el.getAttribute("data-since");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return;
+    var n = daysBetween(start, today) + 1;
+    if (n >= 1) el.textContent = "新居での生活 " + n + "日目";
   });
 
   var tl = document.querySelector("[data-timeline]");
@@ -39,36 +47,116 @@
     "予約・実施予定": "予定日を過ぎています（結果を記録）",
     "正式な締切": "締切日を過ぎています（状況を確認）"
   };
+  // 今日からの日数を日付欄に添え、近いもの・過ぎたものに印を付ける
   items.forEach(function (it) {
     var d = it.getAttribute("data-date");
     var end = it.getAttribute("data-end") || d;
     if (!d) return;
-    if (d <= today && today <= end) it.classList.add("is-today");
-    if (end < today) {
+    var exact = it.getAttribute("data-exact") === "1";
+    var rel = it.querySelector(".tl-rel");
+    var n = daysBetween(today, d);
+    if (d <= today && today <= end) {
+      it.classList.add("is-today");
+      rel.textContent = exact && d === end ? "今日" : "期間中";
+    } else if (end < today) {
+      it.classList.add("is-past");
+      rel.textContent = daysBetween(end, today) + "日経過";
       var flag = it.querySelector(".tl-flag");
       flag.textContent = PAST[it.getAttribute("data-type")] || "時期を過ぎています（状況を確認）";
       flag.hidden = false;
+    } else if (exact) {
+      rel.textContent = "あと" + n + "日";
+      if (n <= 7) it.classList.add("is-soon");
     }
   });
 
+  // 冒頭の「次の日付」: 今日以降で、自分が動く・決める予定のうち最も近い日（同じ日の件数も添える）
+  var WEEK = "日月火水木金土";
+  var DONE = /^(完了|手配済|申込済み|受取済み|購入済み|対象外)/;
+  function short(it) {
+    return it.querySelector(".tl-title").textContent.replace(/^\d+[a-z]?\s+/, "").trim();
+  }
+  function md(iso) {
+    var d = new Date(iso + "T00:00:00Z");
+    return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "（" + WEEK[d.getUTCDay()] + "）";
+  }
+  function rel(iso) {
+    var n = daysBetween(today, iso);
+    return n === 0 ? "今日" : "あと" + n + "日";
+  }
+  var nd = document.querySelector("[data-nextdate]");
+  if (nd) {
+    var future = items.filter(function (it) {
+      var d = it.getAttribute("data-date");
+      return d && d >= today && it.getAttribute("data-exact") === "1" &&
+        !DONE.test(it.getAttribute("data-status") || "");
+    });
+    var mine = future.filter(function (it) {
+      return /^(正式な締切|管理目標|予約・実施予定)$/.test(it.getAttribute("data-type")) &&
+        /^(本人作業|判断)$/.test(it.getAttribute("data-action"));
+    });
+    if (mine.length) {
+      var first = mine[0], fd = first.getAttribute("data-date"), ft = first.getAttribute("data-type");
+      var same = mine.filter(function (it) { return it.getAttribute("data-date") === fd; });
+      nd.querySelector("[data-nd-label]").textContent =
+        ft === "正式な締切" ? "次の締切" : ft === "予約・実施予定" ? "次の予定" : "次の目標日（自分で決めた日）";
+      nd.querySelector("[data-nd-date]").textContent = md(fd);
+      nd.querySelector("[data-nd-rel]").textContent = rel(fd);
+      nd.querySelector("[data-nd-what]").textContent =
+        short(first) + (same.length > 1 ? " ほか" + (same.length - 1) + "件" : "");
+      var official = future.filter(function (it) { return it.getAttribute("data-type") === "正式な締切"; })[0];
+      if (official && official !== first) {
+        var o = nd.querySelector("[data-nd-official]");
+        o.textContent = "正式な締切 " + md(official.getAttribute("data-date")) + " " + short(official);
+        o.hidden = false;
+      }
+      nd.hidden = false;
+    }
+  }
+
   var mode = "near";
   var theme = "all";
+  var showPast = false;
+  var from = addDays(today, -7);
   var limit = addDays(today, 45);
+  var pastsum = tl.querySelector("[data-pastsum]");
+  var pastBtn = pastsum && pastsum.querySelector("[data-past-toggle]");
+
+  // 日付を過ぎた「管理目標」は、直近表示では1行にまとめる（自分で決めた目安なので、1件ずつ警告しない）
+  function isPastTarget(it) {
+    return it.classList.contains("is-past") && it.getAttribute("data-type") === "管理目標";
+  }
 
   function apply() {
-    var shown = 0;
+    var shown = 0, past = 0;
     items.forEach(function (it) {
       var d = it.getAttribute("data-date");
+      var end = it.getAttribute("data-end") || d;
       var ok = theme === "all" || it.getAttribute("data-theme") === theme;
-      if (mode === "near") ok = ok && !!d && d <= limit;
+      if (mode === "near") {
+        if (ok && isPastTarget(it)) {
+          past++;
+          ok = showPast;
+        } else {
+          ok = ok && !!d && d <= limit && end >= from;
+        }
+      }
       it.hidden = !ok;
       if (ok) shown++;
     });
     groups.forEach(function (g) {
       g.hidden = !g.querySelector(".tl-item:not([hidden])");
     });
-    empty.hidden = shown > 0;
+    if (pastsum) {
+      pastsum.hidden = mode !== "near" || past === 0;
+      pastsum.querySelector("[data-past-count]").textContent = past;
+      pastBtn.textContent = showPast ? "隠す" : "表示する";
+      pastBtn.setAttribute("aria-expanded", showPast ? "true" : "false");
+    }
+    empty.hidden = shown > 0 || (pastsum && !pastsum.hidden);
   }
+
+  if (pastBtn) pastBtn.addEventListener("click", function () { showPast = !showPast; apply(); });
 
   tl.parentNode.querySelectorAll(".seg-btn").forEach(function (b) {
     b.addEventListener("click", function () {
