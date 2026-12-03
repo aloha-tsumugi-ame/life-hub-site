@@ -127,26 +127,36 @@ a.chip:hover { color: var(--ai); background: var(--ai-tint-2); text-decoration: 
 .nd-what { font-size: var(--fs-s); margin: var(--s1) 0 0; }
 .nd-official { font-size: var(--fs-xs); color: var(--ai-tint-2); margin: var(--s3) 0 0; padding-top: var(--s2); border-top: 1px solid rgba(255, 255, 255, .28); font-variant-numeric: tabular-nums; }
 
-/* ---- トップ: 今日・明日（ごみとシフト。中身は app.js が埋める） ---- */
-.today { margin: calc(-1 * var(--s3)) 0 var(--s6); }
-.today-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
-.today-days:empty { display: none; }
-.has-today .today-fallback { display: none; }
-.today-fallback { font-size: var(--fs-s); margin: 0; }
-.today-day { border: 1px solid var(--rule); border-left: 4px solid var(--rule-2); border-radius: var(--radius); padding: var(--s3) var(--s4); }
-.today-day.is-now { border-left-color: var(--ai); }
-.today-h { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--fs-m); margin: 0 0 var(--s2); font-variant-numeric: tabular-nums; }
-.today-k { font-weight: 700; }
-.today-d { font-size: var(--fs-s); font-weight: 400; color: var(--ink-2); }
-.today-list { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: var(--s1) var(--s3); margin: 0; }
-.today-list dt { font-size: var(--fs-xs); font-weight: 700; padding-top: 3px; }
-.today-list dt a { color: var(--ink-3); text-decoration: none; }
-.today-list dt a::after { content: " →"; color: var(--ai); }
-.today-list dt a:hover { color: var(--ai); }
-.today-list dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s2); }
-.today-v { font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
-.today-v.is-none { font-weight: 400; color: var(--ink-3); }
-.today-sub { font-size: var(--fs-xs); color: var(--ink-3); }
+/* ---- トップ: 今日の欄（朝に見る。日付・天気・シフト・ごみ。中身は app.js が埋める） ---- */
+.morning { margin: 0 0 var(--s6); }
+.mo:empty { display: none; }
+.has-today .mo-fallback { display: none; }
+.mo-fallback { font-size: var(--fs-s); margin: 0; }
+.mo { border: 1px solid var(--rule-2); border-radius: var(--radius); padding: var(--s4) var(--s5) var(--s5); }
+.mo-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); margin-bottom: var(--s4); font-variant-numeric: tabular-nums; }
+.mo-k { font-size: var(--fs-xs); font-weight: 700; color: var(--ai-deep); margin: 0; }
+.mo-date { font-size: 2rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; margin: 0; }
+.mo-wd { font-size: 1.2rem; }
+.mo-now { font-size: var(--fs-s); color: var(--ink-2); margin: 0 0 0 auto; }
+.mo-now:empty { display: none; }
+.mo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mo-cell { padding: 0 var(--s5); border-left: 1px solid var(--rule); min-width: 0; }
+.mo-cell:first-child { padding-left: 0; border-left: 0; }
+.mo-cell:last-child { padding-right: 0; }
+.mo-h { font-size: var(--fs-xs); font-weight: 700; color: var(--ink-3); margin: 0 0 var(--s1); }
+.mo-h a { color: inherit; text-decoration: none; }
+.mo-h a::after { content: " →"; color: var(--ai); }
+.mo-h a:hover { color: var(--ai); }
+.mo-main { font-size: 1.35rem; font-weight: 700; line-height: 1.4; margin: 0; font-variant-numeric: tabular-nums; }
+.mo-main.is-off { color: var(--ink-2); font-weight: 600; }
+.mo-main.is-none { font-size: var(--fs-m); font-weight: 400; color: var(--ink-3); }
+.mo-sub { font-size: var(--fs-s); color: var(--ink-2); margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.mo-next { font-size: var(--fs-s); margin: var(--s3) 0 0; padding-top: var(--s2); border-top: 1px dashed var(--rule-2); font-variant-numeric: tabular-nums; }
+.mo-next:empty { display: none; }
+.mo-next .is-none { color: var(--ink-3); }
+.mo-nk { font-size: var(--fs-xs); font-weight: 700; color: var(--ink-3); margin-right: var(--s2); }
+.mo-credit { font-size: var(--fs-xs); color: var(--ink-3); margin: var(--s2) 0 0; }
+.mo-credit a { color: inherit; }
 .tbl tbody tr.is-today td { background: var(--ai-tint); }
 .tbl tbody tr.is-today td:first-child { box-shadow: inset 4px 0 0 var(--ai); }
 
@@ -389,8 +399,12 @@ a.chip:hover { color: var(--ai); background: var(--ai-tint-2); text-decoration: 
   .cd-v b { font-size: 2.2rem; }
   .cd-d { text-align: right; }
   .nextdate { padding: var(--s3) var(--s4); }
-  .today { margin-top: 0; }
-  .today-days { grid-template-columns: 1fr; gap: var(--s3); }
+  .mo { padding: var(--s3) var(--s4) var(--s4); }
+  .mo-date { font-size: 1.7rem; }
+  .mo-grid { grid-template-columns: 1fr; }
+  .mo-cell, .mo-cell:first-child { padding: var(--s3) 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .mo-cell:last-child { padding-bottom: 0; }
+  .mo-now { margin-left: 0; flex-basis: 100%; }
   .nd-date { font-size: 1.5rem; }
   .next-list { padding: var(--s1) var(--s4); }
   .next-item { grid-template-columns: 2rem minmax(0, 1fr); gap: var(--s3); }

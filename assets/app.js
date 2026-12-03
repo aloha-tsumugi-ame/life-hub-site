@@ -35,7 +35,7 @@
     if (n >= 1) el.textContent = "新居での生活 " + n + "日目";
   });
 
-  // 今日・明日: ごみの収集とシフト（データはノートの表から生成した #today-data）
+  // 今日の欄（朝に見る）: 日付・天気・シフト・ごみ。データはノートの表から生成した #today-data
   var DAYS = "日月火水木金土";
   function mdw(iso) {
     var d = new Date(iso + "T00:00:00Z");
@@ -47,15 +47,51 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  function cell(title, href) {
+    var c = el("section", "mo-cell"), h = el("h2", "mo-h");
+    if (href) {
+      var a = el("a", null, title);
+      a.href = href;
+      h.appendChild(a);
+    } else {
+      h.textContent = title;
+    }
+    c.appendChild(h);
+    return c;
+  }
+  function nextLine(label, text, none) {
+    var p = el("p", "mo-next");
+    p.appendChild(el("span", "mo-nk", label));
+    p.appendChild(el("span", none ? "is-none" : null, text));
+    return p;
+  }
+  // 天気コード（WMO）→ 日本語
+  function wmo(c) {
+    if (c === 0) return "快晴";
+    if (c === 1) return "晴れ";
+    if (c === 2) return "晴れ時々くもり";
+    if (c === 3) return "くもり";
+    if (c === 45 || c === 48) return "霧";
+    if (c >= 51 && c <= 57) return "霧雨";
+    if (c === 61 || c === 80) return "小雨";
+    if (c === 63 || c === 81) return "雨";
+    if (c === 65 || c === 82) return "強い雨";
+    if (c === 66 || c === 67) return "みぞれ";
+    if (c === 71 || c === 85) return "小雪";
+    if (c === 73 || c === 75 || c === 77 || c === 86) return "雪";
+    if (c >= 95) return "雷雨";
+    return "—";
+  }
   var todayData = document.getElementById("today-data");
-  var todayBox = document.querySelector("[data-today-days]");
-  if (todayData && todayBox) {
+  var mo = document.querySelector("[data-morning]");
+  if (todayData && mo) {
     var data = {};
     try { data = JSON.parse(todayData.textContent); } catch (e) { data = {}; }
-    var g = data.garbage || {}, s = data.shift || {};
+    var g = data.garbage || {}, s = data.shift || {}, w = data.weather || {};
+    var tomorrow = addDays(today, 1);
     var garbageOf = function (iso) {
       var d = new Date(iso + "T00:00:00Z"), mmdd = iso.slice(5);
-      if ((g.off || []).some(function (r) { return r.from <= mmdd && mmdd <= r.to; })) return null;
+      if ((g.off || []).some(function (r) { return r.from <= mmdd && mmdd <= r.to; })) return [];
       var wd = d.getUTCDay(), nth = Math.ceil(d.getUTCDate() / 7), list = [];
       if (g.weekly && g.weekly[wd]) list.push(g.weekly[wd]);
       (g.nth || []).forEach(function (x) {
@@ -63,38 +99,79 @@
       });
       return list;
     };
-    [["今日", today], ["明日", addDays(today, 1)]].forEach(function (pair) {
-      var iso = pair[1], col = el("div", "today-day" + (pair[0] === "今日" ? " is-now" : ""));
-      var h = el("h2", "today-h");
-      h.appendChild(el("span", "today-k", pair[0]));
-      h.appendChild(el("span", "today-d", mdw(iso)));
-      col.appendChild(h);
-      var dl = el("dl", "today-list");
-      var gl = garbageOf(iso), gdd = el("dd");
-      if (gl && gl.length) {
-        gdd.appendChild(el("span", "today-v", gl.join("、")));
-        if (g.until) gdd.appendChild(el("span", "today-sub", g.until));
-      } else {
-        gdd.appendChild(el("span", "today-v is-none", "収集なし"));
+
+    // 見出し: 大きな日付
+    var head = el("div", "mo-head"), td = new Date(today + "T00:00:00Z");
+    head.appendChild(el("p", "mo-k", "今日"));
+    var date = el("p", "mo-date", (td.getUTCMonth() + 1) + "月" + td.getUTCDate() + "日");
+    date.appendChild(el("span", "mo-wd", "（" + DAYS[td.getUTCDay()] + "）"));
+    head.appendChild(date);
+    var now = el("p", "mo-now");
+    head.appendChild(now);
+    mo.appendChild(head);
+    var grid = el("div", "mo-grid");
+
+    // 天気（取得は閲覧時。失敗しても他の欄は表示する）
+    var wc = cell("天気");
+    var wMain = el("p", "mo-main is-none", "取得中…"), wSub = el("p", "mo-sub"), wNext = el("p", "mo-next");
+    wc.appendChild(wMain);
+    wc.appendChild(wSub);
+    wc.appendChild(wNext);
+    var credit = el("p", "mo-credit");
+    var ca = el("a", null, "Open-Meteo");
+    ca.href = "https://open-meteo.com/";
+    ca.rel = "noopener";
+    ca.target = "_blank";
+    credit.appendChild(document.createTextNode((w.place || "") + " ・ 天気データ: "));
+    credit.appendChild(ca);
+    wc.appendChild(credit);
+    grid.appendChild(wc);
+
+    // シフト
+    var sc = cell(data.shiftLabel || "シフト", s.href);
+    var sv = (s.days || {})[today], sn = (s.days || {})[tomorrow];
+    sc.appendChild(el("p", "mo-main" + (!sv || sv === "休み" ? " is-off" : ""), sv || "未登録"));
+    sc.appendChild(nextLine("明日", sn || "未登録", !sn || sn === "休み"));
+    grid.appendChild(sc);
+
+    // ごみ: 今日と次回（次に収集がある日）
+    var gc = cell("ごみ", g.href), gl = garbageOf(today);
+    gc.appendChild(el("p", "mo-main" + (gl.length ? "" : " is-off"), gl.length ? gl.join("、") : "収集なし"));
+    if (gl.length && g.until) gc.appendChild(el("p", "mo-sub", g.until + "に出す"));
+    for (var i = 1; i <= 14; i++) {
+      var nd = addDays(today, i), nl = garbageOf(nd);
+      if (nl.length) {
+        gc.appendChild(nextLine("次回", (i === 1 ? "明日 " : mdw(nd) + " ") + nl.join("、")));
+        break;
       }
-      var ga = el("a", null, "ごみ");
-      ga.href = g.href || "#";
-      var gdt = el("dt");
-      gdt.appendChild(ga);
-      dl.appendChild(gdt);
-      dl.appendChild(gdd);
-      var sv = (s.days || {})[iso], sdd = el("dd");
-      sdd.appendChild(el("span", "today-v" + (!sv || sv === "休み" ? " is-none" : ""), sv || "未登録"));
-      var sa = el("a", null, "シフト");
-      sa.href = s.href || "#";
-      var sdt = el("dt");
-      sdt.appendChild(sa);
-      dl.appendChild(sdt);
-      dl.appendChild(sdd);
-      col.appendChild(dl);
-      todayBox.appendChild(col);
-    });
+    }
+    grid.appendChild(gc);
+    mo.appendChild(grid);
     document.documentElement.classList.add("has-today");
+
+    if (w.lat != null && window.fetch) {
+      var url = "https://api.open-meteo.com/v1/forecast?latitude=" + w.lat + "&longitude=" + w.lon +
+        "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+        "&timezone=Asia%2FTokyo&forecast_days=2";
+      var deg = function (v) { return v == null ? "—" : Math.round(v) + "°"; };
+      var pct = function (v) { return v == null ? "—" : v + "%"; };
+      fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+        var d = j.daily || {}, k = (d.time || []).indexOf(today);
+        if (k < 0) throw new Error("no data");
+        wMain.className = "mo-main";
+        wMain.textContent = wmo(d.weather_code[k]);
+        wSub.textContent = "最高 " + deg(d.temperature_2m_max[k]) + " / 最低 " + deg(d.temperature_2m_min[k]) +
+          " ・ 降水確率 " + pct(d.precipitation_probability_max[k]);
+        if (d.time[k + 1]) {
+          wNext.appendChild(el("span", "mo-nk", "明日"));
+          wNext.appendChild(el("span", null, wmo(d.weather_code[k + 1]) + " " + deg(d.temperature_2m_max[k + 1]) + "/" +
+            deg(d.temperature_2m_min[k + 1]) + " ・ 降水 " + pct(d.precipitation_probability_max[k + 1])));
+        }
+        if (j.current) now.textContent = "いまの気温 " + deg(j.current.temperature_2m);
+      }).catch(function () {
+        wMain.textContent = "天気を取得できませんでした";
+      });
+    }
   }
 
   // 詳細ページの表: 1列目が今日の日付の行に印を付ける（シフト表など）
