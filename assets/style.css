@@ -127,6 +127,29 @@ a.chip:hover { color: var(--ai); background: var(--ai-tint-2); text-decoration: 
 .nd-what { font-size: var(--fs-s); margin: var(--s1) 0 0; }
 .nd-official { font-size: var(--fs-xs); color: var(--ai-tint-2); margin: var(--s3) 0 0; padding-top: var(--s2); border-top: 1px solid rgba(255, 255, 255, .28); font-variant-numeric: tabular-nums; }
 
+/* ---- トップ: 今日・明日（ごみとシフト。中身は app.js が埋める） ---- */
+.today { margin: calc(-1 * var(--s3)) 0 var(--s6); }
+.today-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+.today-days:empty { display: none; }
+.has-today .today-fallback { display: none; }
+.today-fallback { font-size: var(--fs-s); margin: 0; }
+.today-day { border: 1px solid var(--rule); border-left: 4px solid var(--rule-2); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+.today-day.is-now { border-left-color: var(--ai); }
+.today-h { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--fs-m); margin: 0 0 var(--s2); font-variant-numeric: tabular-nums; }
+.today-k { font-weight: 700; }
+.today-d { font-size: var(--fs-s); font-weight: 400; color: var(--ink-2); }
+.today-list { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: var(--s1) var(--s3); margin: 0; }
+.today-list dt { font-size: var(--fs-xs); font-weight: 700; padding-top: 3px; }
+.today-list dt a { color: var(--ink-3); text-decoration: none; }
+.today-list dt a::after { content: " →"; color: var(--ai); }
+.today-list dt a:hover { color: var(--ai); }
+.today-list dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s2); }
+.today-v { font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.today-v.is-none { font-weight: 400; color: var(--ink-3); }
+.today-sub { font-size: var(--fs-xs); color: var(--ink-3); }
+.tbl tbody tr.is-today td { background: var(--ai-tint); }
+.tbl tbody tr.is-today td:first-child { box-shadow: inset 4px 0 0 var(--ai); }
+
 /* ---- トップ: 2列 ---- */
 .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "next side" "schedule side"; column-gap: var(--s6); align-items: start; }
 #next { grid-area: next; }
@@ -366,6 +389,8 @@ a.chip:hover { color: var(--ai); background: var(--ai-tint-2); text-decoration: 
   .cd-v b { font-size: 2.2rem; }
   .cd-d { text-align: right; }
   .nextdate { padding: var(--s3) var(--s4); }
+  .today { margin-top: 0; }
+  .today-days { grid-template-columns: 1fr; gap: var(--s3); }
   .nd-date { font-size: 1.5rem; }
   .next-list { padding: var(--s1) var(--s4); }
   .next-item { grid-template-columns: 2rem minmax(0, 1fr); gap: var(--s3); }

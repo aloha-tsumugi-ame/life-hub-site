@@ -35,6 +35,74 @@
     if (n >= 1) el.textContent = "新居での生活 " + n + "日目";
   });
 
+  // 今日・明日: ごみの収集とシフト（データはノートの表から生成した #today-data）
+  var DAYS = "日月火水木金土";
+  function mdw(iso) {
+    var d = new Date(iso + "T00:00:00Z");
+    return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "（" + DAYS[d.getUTCDay()] + "）";
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var todayData = document.getElementById("today-data");
+  var todayBox = document.querySelector("[data-today-days]");
+  if (todayData && todayBox) {
+    var data = {};
+    try { data = JSON.parse(todayData.textContent); } catch (e) { data = {}; }
+    var g = data.garbage || {}, s = data.shift || {};
+    var garbageOf = function (iso) {
+      var d = new Date(iso + "T00:00:00Z"), mmdd = iso.slice(5);
+      if ((g.off || []).some(function (r) { return r.from <= mmdd && mmdd <= r.to; })) return null;
+      var wd = d.getUTCDay(), nth = Math.ceil(d.getUTCDate() / 7), list = [];
+      if (g.weekly && g.weekly[wd]) list.push(g.weekly[wd]);
+      (g.nth || []).forEach(function (x) {
+        if (x.wd === wd && x.n.indexOf(nth) >= 0) list.push(x.text);
+      });
+      return list;
+    };
+    [["今日", today], ["明日", addDays(today, 1)]].forEach(function (pair) {
+      var iso = pair[1], col = el("div", "today-day" + (pair[0] === "今日" ? " is-now" : ""));
+      var h = el("h2", "today-h");
+      h.appendChild(el("span", "today-k", pair[0]));
+      h.appendChild(el("span", "today-d", mdw(iso)));
+      col.appendChild(h);
+      var dl = el("dl", "today-list");
+      var gl = garbageOf(iso), gdd = el("dd");
+      if (gl && gl.length) {
+        gdd.appendChild(el("span", "today-v", gl.join("、")));
+        if (g.until) gdd.appendChild(el("span", "today-sub", g.until));
+      } else {
+        gdd.appendChild(el("span", "today-v is-none", "収集なし"));
+      }
+      var ga = el("a", null, "ごみ");
+      ga.href = g.href || "#";
+      var gdt = el("dt");
+      gdt.appendChild(ga);
+      dl.appendChild(gdt);
+      dl.appendChild(gdd);
+      var sv = (s.days || {})[iso], sdd = el("dd");
+      sdd.appendChild(el("span", "today-v" + (!sv || sv === "休み" ? " is-none" : ""), sv || "未登録"));
+      var sa = el("a", null, "シフト");
+      sa.href = s.href || "#";
+      var sdt = el("dt");
+      sdt.appendChild(sa);
+      dl.appendChild(sdt);
+      dl.appendChild(sdd);
+      col.appendChild(dl);
+      todayBox.appendChild(col);
+    });
+    document.documentElement.classList.add("has-today");
+  }
+
+  // 詳細ページの表: 1列目が今日の日付の行に印を付ける（シフト表など）
+  document.querySelectorAll(".tbl tbody tr").forEach(function (tr) {
+    var c = tr.querySelector("td");
+    if (c && c.textContent.trim().indexOf(today) === 0) tr.classList.add("is-today");
+  });
+
   var tl = document.querySelector("[data-timeline]");
   if (!tl) return;
   var items = Array.prototype.slice.call(tl.querySelectorAll(".tl-item"));
