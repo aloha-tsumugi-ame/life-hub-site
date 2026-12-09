@@ -180,6 +180,12 @@
     if (c && c.textContent.trim().indexOf(today) === 0) tr.classList.add("is-today");
   });
 
+  // シフトのカレンダー: 今日の日に印を付ける
+  document.querySelectorAll('.cal td[data-date="' + today + '"]').forEach(function (td) {
+    td.classList.add("is-today");
+    td.setAttribute("aria-current", "date");
+  });
+
   var tl = document.querySelector("[data-timeline]");
   if (!tl) return;
   var items = Array.prototype.slice.call(tl.querySelectorAll(".tl-item"));
